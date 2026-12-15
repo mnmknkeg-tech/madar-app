@@ -2,7 +2,7 @@
  * Vercel entry: hands every /api/* and /widget.js request to the Express app
  * built in server.ts (exported without .listen when VERCEL=1).
  */
-import { madarApp } from '../server';
+import { madarApp } from '../server.ts';
 
 export const config = { runtime: 'nodejs' };
 
