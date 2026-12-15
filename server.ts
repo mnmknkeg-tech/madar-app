@@ -32,6 +32,7 @@ import {
 import { handleImportCatalogFromUrl } from './server/catalogImporter.ts';
 import { FixedWindowRateLimiter } from './server/rateLimiter.ts';
 import { buildWidgetScript } from './server/widgetScript.ts';
+import { handleSsoVerify } from './server/ssoVerify.ts';
 
 const __dirname = ROOT_DIR;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
@@ -161,6 +162,12 @@ async function createServer() {
   app.post('/api/analyze-store', protectedApiIpRateLimit, requireFirebaseUser, rateLimitByUser(30), jsonBodyParser, handleAnalyzeStore);
   app.post('/api/auto-match-catalog', protectedApiIpRateLimit, requireFirebaseUser, rateLimitByUser(60), jsonBodyParser, handleAutoMatchCatalog);
   app.post('/api/catalog/import-from-url', protectedApiIpRateLimit, requireFirebaseUser, rateLimitByUser(30), jsonBodyParser, handleImportCatalogFromUrl);
+
+  // 2b. Health probe + Panel (رَي) SSO handshake (public — the token IS the auth)
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({ ok: true, service: 'madar', storage: 'memory', ts: new Date().toISOString() });
+  });
+  app.post('/api/auth/sso-verify', publicAnalyticsRateLimit, jsonBodyParser, handleSsoVerify);
 
   // 3. Public Storefront Sync API (CORS-enabled read-only endpoint for published stores)
   app.options('/api/v1/public/stores/:storeId', (_req: Request, res: Response) => {
